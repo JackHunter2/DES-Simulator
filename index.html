@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DES Encryption Simulator</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Simulator Enkripsi DES</h1>
+            <p class="subtitle">Data Encryption Standard (DES) - Visualisasi Interaktif</p>
+        </header>
+
+        <div class="card guide-card">
+            <h2>Panduan Singkat</h2>
+            <p class="guide-text">Gunakan contoh di bawah jika ingin mengecek hasil DES standar dengan cepat, atau ikuti langkah input manual.</p>
+            <ol class="guide-list">
+                <li>Pilih mode <strong>Enkripsi</strong> atau <strong>Dekripsi</strong>.</li>
+                <li>Pilih format input <strong>Hex</strong> atau <strong>Binary</strong>.</li>
+                <li>Masukkan input dan key 64-bit, lalu klik <strong>Proses</strong>.</li>
+            </ol>
+            <div class="preset-group">
+                <button id="loadHexExampleBtn" class="btn btn-secondary">Contoh Hex</button>
+                <button id="loadBinaryExampleBtn" class="btn btn-secondary">Contoh Binary</button>
+            </div>
+            <p class="guide-note">Contoh hex: plaintext <strong>0123456789ABCDEF</strong>, key <strong>133457799BBCDFF1</strong>, ciphertext <strong>85E813540F0AB405</strong>.</p>
+        </div>
+
+        <div class="card terms-card">
+            <h2>Istilah Penting DES</h2>
+            <div class="terms-grid">
+                <div class="term-item">
+                    <strong>PC-1</strong>
+                    <p>Permutasi awal kunci 64-bit menjadi 56-bit.</p>
+                </div>
+                <div class="term-item">
+                    <strong>IP</strong>
+                    <p>Initial Permutation, permutasi awal data 64-bit sebelum 16 putaran.</p>
+                </div>
+                <div class="term-item">
+                    <strong>E</strong>
+                    <p>Ekspansi dari 32-bit menjadi 48-bit pada fungsi Feistel.</p>
+                </div>
+                <div class="term-item">
+                    <strong>S-Box</strong>
+                    <p>Tabel substitusi untuk mengubah 6-bit menjadi 4-bit.</p>
+                </div>
+                <div class="term-item">
+                    <strong>P</strong>
+                    <p>Permutasi hasil S-Box agar bit tersebar lebih acak.</p>
+                </div>
+                <div class="term-item">
+                    <strong>IP-1</strong>
+                    <p>Inverse Permutation, tahap akhir setelah swap R16L16.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card explain-card">
+            <h2>Mengapa Hasilnya Bisa Berubah?</h2>
+            <p class="guide-text">DES tidak mengubah data secara acak. Hasilnya selalu mengikuti aturan tetap: data dipermutasi, di-XOR dengan subkunci, lalu diproses lewat S-Box. Karena itu hasil akhirnya terlihat berbeda dari input, tetapi tetap bisa dihitung langkah demi langkah.</p>
+            <div class="explain-grid">
+                <div class="explain-item">
+                    <strong>Permutasi</strong>
+                    <p>Bit hanya ditukar urutannya, jadi isi bit belum berubah, hanya posisinya.</p>
+                </div>
+                <div class="explain-item">
+                    <strong>XOR</strong>
+                    <p>Bit dibandingkan dengan subkunci. Jika beda hasilnya 1, jika sama hasilnya 0.</p>
+                </div>
+                <div class="explain-item">
+                    <strong>S-Box</strong>
+                    <p>Setiap 6 bit diubah menjadi 4 bit memakai tabel standar DES, inilah bagian yang membuat pola data berubah lebih jauh.</p>
+                </div>
+                <div class="explain-item">
+                    <strong>Swap dan IP-1</strong>
+                    <p>Setelah 16 putaran, bagian kiri dan kanan ditukar dulu, lalu dipermutasi balik untuk menghasilkan output akhir.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card input-card">
+            <h2>Konfigurasi</h2>
+            
+            <!-- Mode Selection -->
+            <div class="form-group">
+                <label>Mode Operasi</label>
+                <div class="radio-group">
+                    <label class="radio-label">
+                        <input type="radio" name="mode" value="encrypt" checked>
+                        <span>Enkripsi</span>
+                    </label>
+                    <label class="radio-label">
+                        <input type="radio" name="mode" value="decrypt">
+                        <span>Dekripsi</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Input Format Selection -->
+            <div class="form-group">
+                <label>Format Input</label>
+                <div class="radio-group">
+                    <label class="radio-label">
+                        <input type="radio" name="format" value="hex" checked>
+                        <span>Heksadesimal (16 digit)</span>
+                    </label>
+                    <label class="radio-label">
+                        <input type="radio" name="format" value="binary">
+                        <span>Biner (64 bit)</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Input Text -->
+            <div class="form-group">
+                <label for="inputText">
+                    <span id="inputLabel">Plaintext</span>
+                    <span class="format-hint" id="inputHint">(HEX: 16 digit)</span>
+                </label>
+                <input
+                    id="inputText"
+                    type="text"
+                    placeholder="0123456789ABCDEF"
+                    value="0123456789ABCDEF"
+                    maxlength="64">
+                <div class="input-info" id="inputInfo"></div>
+            </div>
+
+            <!-- Key Input -->
+            <div class="form-group">
+                <label for="keyText">
+                    Key 64-bit
+                    <span class="format-hint" id="keyHint">(HEX: 16 digit)</span>
+                </label>
+                <input
+                    id="keyText"
+                    type="text"
+                    placeholder="133457799BBCDFF1"
+                    value="133457799BBCDFF1"
+                    maxlength="64">
+                <div class="input-info" id="keyInfo"></div>
+            </div>
+
+            <!-- Error Message -->
+            <div id="errorMessage" class="error-message"></div>
+
+            <!-- Action Buttons -->
+            <div class="button-group">
+                <button id="processBtn" class="btn btn-primary">
+                    <span id="processBtnText">Enkripsi</span>
+                </button>
+                <button id="resetBtn" class="btn btn-secondary">Bersihkan</button>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div id="result" class="result-container"></div>
+    </div>
+
+    <script type="module" src="js/app.js"></script>
+</body>
+</html>
